@@ -1,0 +1,45 @@
+N = 8
+backtracks = 0
+consistency_checks = 0
+
+def is_consistent(board, row, col):
+    global consistency_checks
+    for r in range(row):
+        consistency_checks += 1
+        c = board[r]
+        if c == col or abs(c - col) == abs(r - row):
+            return False
+    return True
+
+def forward_check(board, row, domains):
+    # Remove columns from future rows that conflict with board[row]
+    for r in range(row + 1, N):
+        domains[r] = [c for c in domains[r]
+                      if c != board[row] and abs(c - board[row]) != abs(r - row)]
+        if not domains[r]:
+            return False
+    return True
+
+def backtrack(board, row, domains):
+    global backtracks
+    if row == N:
+        return True
+    for col in list(domains[row]):
+        if is_consistent(board, row, col):
+            board[row] = col
+            new_domains = [d[:] for d in domains]
+            if forward_check(board, row, new_domains):
+                if backtrack(board, row + 1, new_domains):
+                    return True
+            backtracks += 1
+    board[row] = -1
+    return False
+
+board = [-1] * N
+domains = [list(range(N)) for _ in range(N)]
+backtrack(board, 0, domains)
+
+print("N-Queens Solution (row -> col):", board)
+for r in range(N):
+    print(" ".join("Q" if c == board[r] else "." for c in range(N)))
+print(f"Backtracks: {backtracks}, Consistency checks: {consistency_checks}")
